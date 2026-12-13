@@ -88,6 +88,7 @@ namespace Aaru.Core.Devices.Dumping
         readonly bool                       _private;
         readonly ushort                     _retryPasses;
         readonly ushort                     _retrySubchannelPasses;
+        readonly bool                       _noRetryBlank;
         readonly bool                       _retrySubchannel;
         readonly bool                       _stopOnError;
         readonly bool                       _storeEncrypted;
@@ -118,6 +119,7 @@ namespace Aaru.Core.Devices.Dumping
         /// <param name="retryPasses">How many times to retry</param>
         /// <param name="retrySubchannelPasses">How many times to retry unreadable subchannels, zero to use
         /// the same count as <paramref name="retryPasses" /></param>
+        /// <param name="noRetryBlank">Do not retry sectors the drive reports as blank</param>
         /// <param name="force">Force to continue dump whenever possible</param>
         /// <param name="dumpRaw">Dump long sectors</param>
         /// <param name="persistent">Store whatever data the drive returned on error</param>
@@ -158,8 +160,8 @@ namespace Aaru.Core.Devices.Dumping
                     CICMMetadataType preSidecar, uint skip, bool metadata, bool trim, bool dumpFirstTrackPregap,
                     bool fixOffset, bool debug, DumpSubchannel subchannel, int speed, bool @private,
                     bool fixSubchannelPosition, bool retrySubchannel, bool fixSubchannel, bool fixSubchannelCrc,
-                    bool skipCdireadyHole, ErrorLog errorLog, bool generateSubchannels, uint maximumReadable,
-                    bool useBufferedReads, bool storeEncrypted, bool titleKeys)
+                    bool skipCdireadyHole, ErrorLog errorLog, bool generateSubchannels, bool noRetryBlank,
+                    uint maximumReadable, bool useBufferedReads, bool storeEncrypted, bool titleKeys)
         {
             _doResume              = doResume;
             _dev                   = dev;
@@ -167,6 +169,7 @@ namespace Aaru.Core.Devices.Dumping
             _outputPlugin          = outputPlugin;
             _retryPasses           = retryPasses;
             _retrySubchannelPasses = retrySubchannelPasses == 0 ? retryPasses : retrySubchannelPasses;
+            _noRetryBlank          = noRetryBlank;
             _force                 = force;
             _dumpRaw               = dumpRaw;
             _persistent            = persistent;

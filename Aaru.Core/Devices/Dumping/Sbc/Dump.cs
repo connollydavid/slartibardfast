@@ -713,7 +713,8 @@ namespace Aaru.Core.Devices.Dumping
                             ref maxSpeed, ref totalDuration, scsiReader, mhddLog, ibgLog, ref imageWriteDuration,
                             ref newTrim, ref dvdDecrypt,
                             mediaTags.ContainsKey(MediaTagType.DVD_DiscKey_Decrypted)
-                                ? mediaTags[MediaTagType.DVD_DiscKey_Decrypted] : null);
+                                ? mediaTags[MediaTagType.DVD_DiscKey_Decrypted] : null,
+                            blankExtents);
 
             end = DateTime.UtcNow;
             mhddLog.Close();

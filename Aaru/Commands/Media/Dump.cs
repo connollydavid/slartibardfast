@@ -165,6 +165,16 @@ namespace Aaru.Commands.Media
 
             Add(new Option(new[]
                 {
+                    "--no-retry-blank"
+                }, "Do not retry sectors the drive reports as blank. They are stored as empty data and " +
+                   "marked as blank extents. Only applicable to media dumped with block commands.")
+                {
+                    Argument = new Argument<bool>(() => false),
+                    Required = false
+                });
+
+            Add(new Option(new[]
+                {
                     "--stop-on-error", "-s"
                 }, "Stop media dump on first error.")
                 {
@@ -327,8 +337,8 @@ namespace Aaru.Commands.Media
                                  ushort retrySubchannelPasses, uint skip, byte speed, bool stopOnError,
                                  string format, string subchannel, bool @private, bool fixSubchannelPosition,
                                  bool retrySubchannel, bool fixSubchannel, bool fixSubchannelCrc,
-                                 bool generateSubchannels, bool skipCdiReadyHole, bool eject, uint maxBlocks,
-                                 bool useBufferedReads, bool storeEncrypted, bool titleKeys)
+                                 bool generateSubchannels, bool noRetryBlank, bool skipCdiReadyHole, bool eject,
+                                 uint maxBlocks, bool useBufferedReads, bool storeEncrypted, bool titleKeys)
         {
             MainClass.PrintCopyright();
 
@@ -364,6 +374,7 @@ namespace Aaru.Commands.Media
             AaruConsole.DebugWriteLine("Dump-Media command", "--resume={0}", resume);
             AaruConsole.DebugWriteLine("Dump-Media command", "--retry-passes={0}", retryPasses);
             AaruConsole.DebugWriteLine("Dump-Media command", "--retry-subchannel-passes={0}", retrySubchannelPasses);
+            AaruConsole.DebugWriteLine("Dump-Media command", "--no-retry-blank={0}", noRetryBlank);
             AaruConsole.DebugWriteLine("Dump-Media command", "--skip={0}", skip);
             AaruConsole.DebugWriteLine("Dump-Media command", "--stop-on-error={0}", stopOnError);
             AaruConsole.DebugWriteLine("Dump-Media command", "--trim={0}", trim);
@@ -669,8 +680,8 @@ namespace Aaru.Commands.Media
                                       outputPrefix + extension, parsedOptions, sidecar, skip, metadata, trim,
                                       firstPregap, fixOffset, debug, wantedSubchannel, speed, @private,
                                       fixSubchannelPosition, retrySubchannel, fixSubchannel, fixSubchannelCrc,
-                                      skipCdiReadyHole, errorLog, generateSubchannels, maxBlocks, useBufferedReads,
-                                      storeEncrypted, titleKeys);
+                                      skipCdiReadyHole, errorLog, generateSubchannels, noRetryBlank, maxBlocks,
+                                      useBufferedReads, storeEncrypted, titleKeys);
 
                 dumper.UpdateStatus         += Progress.UpdateStatus;
                 dumper.ErrorMessage         += Progress.ErrorMessage;

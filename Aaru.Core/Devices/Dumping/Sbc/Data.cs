@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -61,10 +61,12 @@ namespace Aaru.Core.Devices.Dumping
         /// <param name="newTrim">Set if we need to start a trim</param>
         /// <param name="dvdDecrypt">DVD CSS decryption module</param>
         /// <param name="discKey">The DVD disc key</param>
+        /// <param name="blankExtents">Extents of the media found to be blank</param>
         void ReadSbcData(in ulong blocks, in uint maxBlocksToRead, in uint blockSize, DumpHardwareType currentTry,
                          ExtentsULong extents, ref double currentSpeed, ref double minSpeed, ref double maxSpeed,
                          ref double totalDuration, Reader scsiReader, MhddLog mhddLog, IbgLog ibgLog,
-                         ref double imageWriteDuration, ref bool newTrim, ref DVDDecryption dvdDecrypt, byte[] discKey)
+                         ref double imageWriteDuration, ref bool newTrim, ref DVDDecryption dvdDecrypt, byte[] discKey,
+                         ExtentsULong blankExtents)
         {
             ulong    sectorSpeedStart = 0;
             bool     sense;
@@ -99,7 +101,8 @@ namespace Aaru.Core.Devices.Dumping
                 UpdateProgress?.Invoke($"Reading sector {i} of {blocks} ({currentSpeed:F3} MiB/sec.)", (long)i,
                                        (long)blocks);
 
-                sense = scsiReader.ReadBlocks(out buffer, i, blocksToRead, out double cmdDuration, out _, out _);
+                sense = scsiReader.ReadBlocks(out buffer, i, blocksToRead, out double cmdDuration, out _,
+                                              out bool blankCheck);
                 totalDuration += cmdDuration;
 
                 if(!sense &&
@@ -202,6 +205,30 @@ namespace Aaru.Core.Devices.Dumping
                 }
                 else
                 {
+                    if(_noRetryBlank &&
+                       blankCheck)
+                    {
+                        // The drive reports this area as blank: store empty data, mark it as blank and
+                        // do not queue it for retries
+                        DateTime blankWriteStart = DateTime.Now;
+                        _outputPlugin.WriteSectors(new byte[blockSize * blocksToRead], i, blocksToRead);
+                        imageWriteDuration += (DateTime.Now - blankWriteStart).TotalSeconds;
+
+                        blankExtents?.Add(i, i + blocksToRead - 1);
+
+                        _dumpLog?.WriteLine("Found blank blocks {0} to {1}, not retrying them.", i,
+                                            i + blocksToRead - 1);
+                        UpdateStatus?.
+                            Invoke($"Found blank blocks {i} to {i + blocksToRead - 1}, not retrying them.");
+
+                        i += blocksToRead - 1;
+                        newTrim =  true;
+                        sectorSpeedStart += blocksToRead;
+                        _resume.NextBlock =  i + blocksToRead;
+
+                        continue;
+                    }
+
                     if(_dev.Manufacturer.ToLowerInvariant() == "insite")
                     {
                         _resume.BadBlocks.Add(i);
