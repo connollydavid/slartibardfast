@@ -366,10 +366,61 @@ sealed class DecodeCommand : Command<DecodeCommand.Settings>
             AaruLogging.WriteLine(UI.There_are_no_sector_tags_in_chosen_disc_image);
         else
         {
+            // How many sectors to decode, from the start of the image
+            ulong decodedSectors = settings.Length.ToLower(CultureInfo.CurrentUICulture) ==
+                                   UI.Parameter_response_all_sectors
+                                       ? inputFormat.Info.Sectors
+                                       : ulong.Parse(settings.Length);
+
+            decodedSectors = System.Math.Min(decodedSectors, inputFormat.Info.Sectors);
+
             foreach(SectorTagType tag in inputFormat.Info.ReadableSectorTags)
             {
                 switch(tag)
                 {
+                    case SectorTagType.CdSectorSync:
+                    case SectorTagType.CdSectorHeader:
+                    case SectorTagType.CdSectorSubHeader:
+                    case SectorTagType.CdSectorEdc:
+                    case SectorTagType.CdSectorEcc:
+                    case SectorTagType.CdSectorEccP:
+                    case SectorTagType.CdSectorEccQ:
+                    case SectorTagType.CdSectorSubchannel:
+                    {
+                        AaruLogging.WriteLine($"{tag}:");
+
+                        for(ulong sector = 0; sector < decodedSectors; sector++)
+                        {
+                            if(inputFormat.ReadSectorTag(sector, false, tag, out byte[] tagData) != ErrorNumber.NoError)
+                                continue;
+
+                            string decoded = tag switch
+                            {
+                                SectorTagType.CdSectorSync       => SectorTags.Sync(tagData),
+                                SectorTagType.CdSectorHeader     => SectorTags.Header(tagData),
+                                SectorTagType.CdSectorSubHeader  => SectorTags.SubHeader(tagData),
+                                SectorTagType.CdSectorEdc        => SectorTags.Edc(tagData),
+                                SectorTagType.CdSectorEcc        => SectorTags.Ecc(tagData),
+                                SectorTagType.CdSectorEccP       => SectorTags.Ecc(tagData),
+                                SectorTagType.CdSectorEccQ       => SectorTags.Ecc(tagData),
+                                SectorTagType.CdSectorSubchannel => SectorTags.Subchannel(tagData, (long)sector),
+                                _                                => null
+                            };
+
+                            if(decoded != null) AaruLogging.WriteLine($"\tSector {sector}: {decoded}");
+                        }
+
+                        break;
+                    }
+                    case SectorTagType.CdTrackFlags:
+                    {
+                        AaruLogging.WriteLine($"{tag}:");
+
+                        if(inputFormat.ReadSectorTag(0, false, tag, out byte[] tagData) == ErrorNumber.NoError)
+                            AaruLogging.WriteLine($"\t{SectorTags.TrackFlags(tagData)}");
+
+                        break;
+                    }
 #pragma warning disable PH2077 // TODO: Implement some!
                     default:
                         AaruLogging.WriteLine(UI.Decoder_for_sector_tag_type_0_not_yet_implemented_sorry, tag);
@@ -402,7 +453,7 @@ sealed class DecodeCommand : Command<DecodeCommand.Settings>
         [CommandOption("-p|--sector-tags")]
         public bool SectorTags { get; init; }
         [LocalizedDescription(nameof(UI.Sector_to_start_decoding_from))]
-        [DefaultValue(0)]
+        [DefaultValue("0")]
         [CommandOption("-s|--start")]
         public ulong StartSector { get; init; }
         [LocalizedDescription(nameof(UI.Media_image_path))]
