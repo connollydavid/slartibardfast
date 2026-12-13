@@ -285,7 +285,7 @@ namespace Aaru.Commands.Image
                                     AaruConsole.
                                         WriteLine("================================================================================");
 
-                                    AaruConsole.WriteLine(Session.Prettify(sessionInfo));
+                                    AaruConsole.WriteLine(Session.Prettify(sessionInfo, TrackAddressForm.Unknown));
 
                                     AaruConsole.
                                         WriteLine("================================================================================");
@@ -327,7 +327,7 @@ namespace Aaru.Commands.Image
                                     AaruConsole.
                                         WriteLine("================================================================================");
 
-                                    AaruConsole.WriteLine(TOC.Prettify(toc));
+                                    AaruConsole.WriteLine(TOC.Prettify(toc, TrackAddressForm.Unknown));
 
                                     AaruConsole.
                                         WriteLine("================================================================================");

@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -680,10 +680,10 @@ namespace Aaru.Decoders.CD
                 if(track.TrackSession > currentSession &&
                    currentSession     != 0)
                 {
-                    (byte minute, byte second, byte frame) leadoutAmsf = LbaToMsf(track.TrackStartSector - 150);
+                    (byte minute, byte second, byte frame) leadoutAmsf = TrackAddress.LbaToMsf((long)track.TrackStartSector - 150);
 
                     (byte minute, byte second, byte frame) leadoutPmsf =
-                        LbaToMsf(tracks.OrderBy(t => t.TrackSession).ThenBy(t => t.TrackSequence).Last().
+                        TrackAddress.LbaToMsf((long)tracks.OrderBy(t => t.TrackSession).ThenBy(t => t.TrackSequence).Last().
                                         TrackStartSector);
 
                     // Lead-out
@@ -725,7 +725,7 @@ namespace Aaru.Decoders.CD
                     sessionEndingTrack.TryGetValue(currentSession, out byte endingTrackNumber);
 
                     (byte minute, byte second, byte frame) leadinPmsf =
-                        LbaToMsf((tracks.FirstOrDefault(t => t.TrackSequence == endingTrackNumber)?.TrackEndSector ??
+                        TrackAddress.LbaToMsf((long)(tracks.FirstOrDefault(t => t.TrackSequence == endingTrackNumber)?.TrackEndSector ??
                                   0) + 1);
 
                     // Starting track
@@ -762,7 +762,7 @@ namespace Aaru.Decoders.CD
                     });
                 }
 
-                (byte minute, byte second, byte frame) pmsf = LbaToMsf((ulong)track.Indexes[1]);
+                (byte minute, byte second, byte frame) pmsf = TrackAddress.LbaToMsf(track.Indexes[1]);
 
                 // Track
                 trackDescriptors.Add(new TrackDataDescriptor

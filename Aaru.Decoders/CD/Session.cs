@@ -92,7 +92,7 @@ namespace Aaru.Decoders.CD
             return decoded;
         }
 
-        public static string Prettify(CDSessionInfo? CDSessionInfoResponse)
+        public static string Prettify(CDSessionInfo? CDSessionInfoResponse, TrackAddressForm addressForm)
         {
             if(CDSessionInfoResponse == null)
                 return null;
@@ -109,10 +109,7 @@ namespace Aaru.Decoders.CD
                 sb.AppendFormat("First track number in last complete session: {0}", descriptor.TrackNumber).
                    AppendLine();
 
-                sb.AppendFormat("Track starts at LBA {0}, or MSF {1:X2}:{2:X2}:{3:X2}", descriptor.TrackStartAddress,
-                                (descriptor.TrackStartAddress & 0x0000FF00) >> 8,
-                                (descriptor.TrackStartAddress & 0x00FF0000) >> 16,
-                                (descriptor.TrackStartAddress & 0xFF000000) >> 24).AppendLine();
+                sb.AppendLine(TrackAddress.DescribeTrackStart(descriptor.TrackStartAddress, addressForm));
 
                 switch((TocAdr)descriptor.ADR)
                 {
@@ -185,11 +182,11 @@ namespace Aaru.Decoders.CD
             return sb.ToString();
         }
 
-        public static string Prettify(byte[] CDSessionInfoResponse)
+        public static string Prettify(byte[] CDSessionInfoResponse, TrackAddressForm addressForm)
         {
             CDSessionInfo? decoded = Decode(CDSessionInfoResponse);
 
-            return Prettify(decoded);
+            return Prettify(decoded, addressForm);
         }
 
         public struct CDSessionInfo

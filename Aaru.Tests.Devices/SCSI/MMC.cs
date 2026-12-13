@@ -2011,12 +2011,12 @@ namespace Aaru.Tests.Devices.SCSI
                         switch(format)
                         {
                             case 0:
-                                AaruConsole.Write("{0}", TOC.Prettify(buffer));
+                                AaruConsole.Write("{0}", TOC.Prettify(buffer, msf ? TrackAddressForm.Msf : TrackAddressForm.Lba));
                                 PrintHex.PrintHexArray(buffer, 64);
 
                                 break;
                             case 1:
-                                AaruConsole.Write("{0}", Session.Prettify(buffer));
+                                AaruConsole.Write("{0}", Session.Prettify(buffer, msf ? TrackAddressForm.Msf : TrackAddressForm.Lba));
                                 PrintHex.PrintHexArray(buffer, 64);
 
                                 break;

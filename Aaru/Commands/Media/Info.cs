@@ -480,7 +480,7 @@ namespace Aaru.Commands.Media
                                      scsiInfo.Toc);
 
                     if(scsiInfo.DecodedToc.HasValue)
-                        AaruConsole.WriteLine("TOC:\n{0}", TOC.Prettify(scsiInfo.DecodedToc));
+                        AaruConsole.WriteLine("TOC:\n{0}", TOC.Prettify(scsiInfo.DecodedToc, TrackAddressForm.Lba));
                 }
 
                 if(scsiInfo.Atip != null)
@@ -508,7 +508,7 @@ namespace Aaru.Commands.Media
                                      scsiInfo.Session);
 
                     if(scsiInfo.DecodedSession.HasValue)
-                        AaruConsole.WriteLine("Session information:\n{0}", Session.Prettify(scsiInfo.DecodedSession));
+                        AaruConsole.WriteLine("Session information:\n{0}", Session.Prettify(scsiInfo.DecodedSession, TrackAddressForm.Msf));
                 }
 
                 if(scsiInfo.RawToc != null)

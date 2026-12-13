@@ -95,7 +95,7 @@ namespace Aaru.Decoders.CD
             return decoded;
         }
 
-        public static string Prettify(CDTOC? CDTOCResponse)
+        public static string Prettify(CDTOC? CDTOCResponse, TrackAddressForm addressForm)
         {
             if(CDTOCResponse == null)
                 return null;
@@ -114,10 +114,7 @@ namespace Aaru.Decoders.CD
                 else
                     sb.AppendFormat("Track number: {0}", descriptor.TrackNumber).AppendLine();
 
-                sb.AppendFormat("Track starts at LBA {0}, or MSF {1:X2}:{2:X2}:{3:X2}", descriptor.TrackStartAddress,
-                                (descriptor.TrackStartAddress & 0x0000FF00) >> 8,
-                                (descriptor.TrackStartAddress & 0x00FF0000) >> 16,
-                                (descriptor.TrackStartAddress & 0xFF000000) >> 24).AppendLine();
+                sb.AppendLine(TrackAddress.DescribeTrackStart(descriptor.TrackStartAddress, addressForm));
 
                 switch((TocAdr)descriptor.ADR)
                 {
@@ -198,11 +195,11 @@ namespace Aaru.Decoders.CD
             return sb.ToString();
         }
 
-        public static string Prettify(byte[] CDTOCResponse)
+        public static string Prettify(byte[] CDTOCResponse, TrackAddressForm addressForm)
         {
             CDTOC? decoded = Decode(CDTOCResponse);
 
-            return Prettify(decoded);
+            return Prettify(decoded, addressForm);
         }
 
         public struct CDTOC
