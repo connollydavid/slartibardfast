@@ -111,6 +111,8 @@ sealed class DumpMediaCommand : Command<DumpMediaCommand.Settings>
         AaruLogging.Debug(MODULE_NAME, "----private={0}",               settings.Private);
         AaruLogging.Debug(MODULE_NAME, "--fix-subchannel-position={0}", settings.FixSubchannelPosition);
         AaruLogging.Debug(MODULE_NAME, "--retry-subchannel={0}",        settings.RetrySubchannel);
+        AaruLogging.Debug(MODULE_NAME, "--retry-subchannel-passes={0}", settings.RetrySubchannelPasses?.ToString() ??
+                                                                                              "same as retry-passes");
         AaruLogging.Debug(MODULE_NAME, "--fix-subchannel={0}",          fixSubchannel);
         AaruLogging.Debug(MODULE_NAME, "--fix-subchannel-crc={0}",      fixSubchannelCrc);
         AaruLogging.Debug(MODULE_NAME, "--generate-subchannels={0}",    settings.GenerateSubchannels);
@@ -152,6 +154,13 @@ sealed class DumpMediaCommand : Command<DumpMediaCommand.Settings>
         if(settings.RetryPasses is < 0 or > ushort.MaxValue)
         {
             AaruLogging.Error(UI.Retry_passes_must_be_between_0_and_1, 0, ushort.MaxValue);
+
+            return (int)ErrorNumber.InvalidArgument;
+        }
+
+        if(settings.RetrySubchannelPasses is < 0 or > ushort.MaxValue)
+        {
+            AaruLogging.Error(UI.Retry_subchannel_passes_must_be_between_0_and_1, 0, ushort.MaxValue);
 
             return (int)ErrorNumber.InvalidArgument;
         }
@@ -617,7 +626,8 @@ sealed class DumpMediaCommand : Command<DumpMediaCommand.Settings>
                                   settings.C2Repair,
                                   settings.Dpm,
                                   settings.CdText,
-                                  settings.RereadVerify);
+                                  settings.RereadVerify,
+                                  retrySubchannelPasses: (ushort?)settings.RetrySubchannelPasses);
 
             AnsiConsole.Progress()
                        .AutoClear(true)
@@ -898,6 +908,10 @@ sealed class DumpMediaCommand : Command<DumpMediaCommand.Settings>
         [CommandOption("--retry-subchannel")]
         [DefaultValue(true)]
         public bool RetrySubchannel { get; init; }
+        [LocalizedDescription(nameof(UI.Retry_subchannel_passes_help))]
+        [CommandOption("--retry-subchannel-passes")]
+        [DefaultValue(null)]
+        public int? RetrySubchannelPasses { get; init; }
         [LocalizedDescription(nameof(UI.Fix_subchannel_help))]
         [CommandOption("--fix-subchannel")]
         [DefaultValue(false)]

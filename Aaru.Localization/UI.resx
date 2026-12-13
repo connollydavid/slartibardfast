@@ -1596,6 +1596,9 @@ In you are unsure, please press N to not continue.</value>
     <data name="Retry_subchannel_help" xml:space="preserve">
     <value>Retry subchannel. Implies fixing subchannel position.</value>
   </data>
+  <data name="Retry_subchannel_passes_help" xml:space="preserve">
+    <value>Number of passes to retry unreadable subchannels, when different from --retry-passes.</value>
+  </data>
     <data name="Generate_subchannels_dump_help" xml:space="preserve">
     <value>Generates missing subchannels (they don't count as dumped in resume file).</value>
   </data>
@@ -6355,6 +6358,9 @@ Do you want to continue?</value>
     </data>
     <data name="Retry_passes_must_be_between_0_and_1" xml:space="preserve">
         <value>Retry passes must be between {0} and {1}.</value>
+    </data>
+    <data name="Retry_subchannel_passes_must_be_between_0_and_1" xml:space="preserve">
+        <value>Retry subchannel passes must be between {0} and {1}.</value>
     </data>
     <data name="Maximum_retry_passes_must_be_between_0_and_1" xml:space="preserve">
         <value>Maximum retry passes must be between {0} and {1}.</value>

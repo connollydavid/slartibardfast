@@ -178,6 +178,7 @@ public partial class Dump
     readonly        ushort                     _maxRetryPasses;
     readonly        ushort                     _retryMinutesPerSector;
     readonly        bool                       _retrySubchannel;
+    readonly        ushort?                    _retrySubchannelPasses;
     readonly        Stopwatch                  _sidecarStopwatch;
     readonly        List<(ulong Start, ulong End)> _noRetrySectors;
     readonly        bool                       _c2Repair;
@@ -294,6 +295,7 @@ public partial class Dump
     /// <param name="dpm">Measure Data Position Measurement of optical discs after dumping them</param>
     /// <param name="cdText">Read the CD-TEXT from the lead-in of CDs</param>
     /// <param name="rereadVerify">Re-read the source after dumping and compare it with the image</param>
+    /// <param name="retrySubchannelPasses">Number of subchannel retry passes, or null to use the retry passes value</param>
     public Dump(bool doResume, Device dev, string devicePath, IBaseWritableImage outputPlugin, ushort? retryPasses,
                 ushort maxRetryPasses, ushort retryMinutesPerSector, bool force, bool dumpRaw, bool persistent,
                 bool stopOnError, Resume resume, Encoding encoding, string outputPrefix, string outputPath,
@@ -306,7 +308,8 @@ public partial class Dump
                 bool titleKeys, uint ignoreCdrRunOuts, bool createGraph, uint dimensions, bool paranoia,
                 bool cureParanoia, bool bypassWiiDecryption, bool startReverse, int errorRecovery, bool hyperSpeed,
                 bool ludicrousSpeed, bool leadout, bool skipSafedisc, List<(ulong Start, ulong End)> noRetrySectors,
-                bool c2Repair = true, bool dpm = true, bool cdText = true, bool rereadVerify = false)
+                bool c2Repair = true, bool dpm = true, bool cdText = true, bool rereadVerify = false,
+                ushort? retrySubchannelPasses = null)
     {
         _doResume              = doResume;
         _dev                   = dev;
@@ -341,6 +344,7 @@ public partial class Dump
         _private               = @private;
         _fixSubchannelPosition = fixSubchannelPosition;
         _retrySubchannel       = retrySubchannel;
+        _retrySubchannelPasses = retrySubchannelPasses;
         _fixSubchannel         = fixSubchannel;
         _fixSubchannelCrc      = fixSubchannelCrc;
         _skipCdireadyHole      = skipCdireadyHole;

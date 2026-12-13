@@ -3159,6 +3159,18 @@ namespace Aaru.Localization {
             }
         }
         
+        public static string Retry_subchannel_passes_help {
+            get {
+                return ResourceManager.GetString("Retry_subchannel_passes_help", resourceCulture);
+            }
+        }
+        
+        public static string Retry_subchannel_passes_must_be_between_0_and_1 {
+            get {
+                return ResourceManager.GetString("Retry_subchannel_passes_must_be_between_0_and_1", resourceCulture);
+            }
+        }
+        
         public static string Generate_subchannels_dump_help {
             get {
                 return ResourceManager.GetString("Generate_subchannels_dump_help", resourceCulture);

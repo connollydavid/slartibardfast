@@ -1126,7 +1126,8 @@ partial class Dump
         InitProgress?.Invoke();
 
         RetryPassTracker retryTracker =
-            NewRetryTracker(subchannelExtents.Where(s => !NoRetry((uint)s)).Select(static s => (ulong)s));
+            NewRetryTracker(subchannelExtents.Where(s => !NoRetry((uint)s)).Select(static s => (ulong)s),
+                            passes: _retrySubchannelPasses);
 
     cdRepeatRetry:
 

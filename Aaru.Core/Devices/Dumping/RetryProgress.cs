@@ -70,9 +70,10 @@ partial class Dump
     /// <summary>Creates the tracker that decides the retry passes of a retry loop</summary>
     /// <param name="items">Items to retry</param>
     /// <param name="unitSize">Items the drive reads and corrects together, as the sectors of an ECC block</param>
+    /// <param name="passes">Fixed number of passes for this loop, or null to use the --retry-passes value</param>
     /// <returns>Retry pass tracker</returns>
-    RetryPassTracker NewRetryTracker(IEnumerable<ulong> items, uint unitSize = 1) =>
-        new(_retryPasses, _maxRetryPasses, _retryMinutesPerSector, unitSize, items, _startReverse);
+    RetryPassTracker NewRetryTracker(IEnumerable<ulong> items, uint unitSize = 1, ushort? passes = null) =>
+        new(passes ?? _retryPasses, _maxRetryPasses, _retryMinutesPerSector, unitSize, items, _startReverse);
 
     /// <summary>Sectors a drive reads and corrects together for a medium, the ECC block of DVDs and Blu-rays</summary>
     /// <param name="mediaType">Medium being dumped</param>
