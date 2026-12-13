@@ -500,7 +500,7 @@ class MainClass
 
             await Statistics.SaveStatsAsync();
 
-            if(!PauseBeforeExiting) return ret;
+            if(!PauseBeforeExiting || Console.IsInputRedirected) return ret;
 
             AaruLogging.WriteLine(UI.Press_any_key_to_exit);
             Console.ReadKey();
