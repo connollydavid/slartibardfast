@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -233,6 +233,10 @@ partial class Device : Devices.Device, IDisposable
                     break;
             }
 
+            // Peripheral device type MultiMediaDevice, as returned cached by Windows in
+            // the StorageDeviceDescriptor DeviceType byte
+            const byte STORAGE_DEVICE_TYPE_MULTI_MEDIA_DEVICE = 0x05;
+
             switch(dev.Type)
             {
                 case DeviceType.ATA:
@@ -240,6 +244,20 @@ partial class Device : Devices.Device, IDisposable
 
                     if(!atapiSense)
                         dev.Type = DeviceType.ATAPI;
+                    else if(descriptor.DeviceType == STORAGE_DEVICE_TYPE_MULTI_MEDIA_DEVICE ||
+                            descriptor.RemovableMedia)
+                    {
+                        // SATA ATAPI devices report BusType ATA/SATA on Windows, but the SCSI\CDROM
+                        // stack does not support ATA pass-through, so the IDENTIFY PACKET DEVICE probe
+                        // above fails. Windows' cached INQUIRY data says the device is optical, so fall
+                        // back to SCSI INQUIRY and treat it as ATAPI instead of a plain ATA hard disk.
+                        bool scsiSense = dev.ScsiInquiry(out byte[] _, out _);
+
+                        if(!scsiSense)
+                            dev.Type = DeviceType.ATAPI;
+                        else
+                            dev.Manufacturer = "ATA";
+                    }
                     else
                         dev.Manufacturer = "ATA";
 
