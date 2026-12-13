@@ -134,6 +134,7 @@
     <Compile Include="CDRWin\Read.cs" />
     <Compile Include="CDRWin\Structs.cs" />
     <Compile Include="CDRWin\Verify.cs" />
+    <Compile Include="WritableImagePaths.cs" />
     <Compile Include="CDRWin\Write.cs" />
     <Compile Include="CHD\Constants.cs" />
     <Compile Include="CHD\Enums.cs" />

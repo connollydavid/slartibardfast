@@ -65,6 +65,16 @@ namespace Aaru.DiscImages
                 Sectors    = sectors
             };
 
+            string dataPath =
+                Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path)) + ".mdf";
+
+            if(WritableImagePaths.SameFile(path, dataPath))
+            {
+                ErrorMessage = WritableImagePaths.CollisionErrorMessage(path, dataPath);
+
+                return false;
+            }
+
             try
             {
                 _descriptorStream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);

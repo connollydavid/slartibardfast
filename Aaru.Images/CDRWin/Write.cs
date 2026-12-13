@@ -85,6 +85,16 @@ namespace Aaru.DiscImages
             };
 
             // TODO: Separate tracks
+            string dataPath =
+                Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path)) + ".bin";
+
+            if(WritableImagePaths.SameFile(path, dataPath))
+            {
+                ErrorMessage = WritableImagePaths.CollisionErrorMessage(path, dataPath);
+
+                return false;
+            }
+
             try
             {
                 _writingBaseName =
@@ -407,18 +417,27 @@ namespace Aaru.DiscImages
 
             _writingStreams = new Dictionary<uint, FileStream>();
 
-            if(_separateTracksWriting)
-                foreach(Track track in _writingTracks)
-                    _writingStreams.Add(track.TrackSequence,
-                                        new FileStream(track.TrackFile, FileMode.OpenOrCreate, FileAccess.ReadWrite,
-                                                       FileShare.None));
-            else
+            try
             {
-                var jointStream = new FileStream(_writingBaseName + ".bin", FileMode.OpenOrCreate, FileAccess.ReadWrite,
-                                                 FileShare.None);
+                if(_separateTracksWriting)
+                    foreach(Track track in _writingTracks)
+                        _writingStreams.Add(track.TrackSequence,
+                                            new FileStream(track.TrackFile, FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                                                           FileShare.None));
+                else
+                {
+                    var jointStream = new FileStream(_writingBaseName + ".bin", FileMode.OpenOrCreate,
+                                                     FileAccess.ReadWrite, FileShare.None);
 
-                foreach(Track track in _writingTracks)
-                    _writingStreams.Add(track.TrackSequence, jointStream);
+                    foreach(Track track in _writingTracks)
+                        _writingStreams.Add(track.TrackSequence, jointStream);
+                }
+            }
+            catch(IOException e)
+            {
+                ErrorMessage = $"Could not create image data file, exception {e.Message}";
+
+                return false;
             }
 
             return true;
@@ -434,16 +453,20 @@ namespace Aaru.DiscImages
                 return false;
             }
 
-            if(_separateTracksWriting)
-                foreach(FileStream writingStream in _writingStreams.Values)
-                {
-                    writingStream.Flush();
-                    writingStream.Close();
-                }
-            else
+            // _writingStreams is null if SetTracks was never called, close the descriptor only
+            if(_writingStreams != null)
             {
-                _writingStreams.First().Value.Flush();
-                _writingStreams.First().Value.Close();
+                if(_separateTracksWriting)
+                    foreach(FileStream writingStream in _writingStreams.Values)
+                    {
+                        writingStream.Flush();
+                        writingStream.Close();
+                    }
+                else
+                {
+                    _writingStreams.First().Value.Flush();
+                    _writingStreams.First().Value.Close();
+                }
             }
 
             int currentSession = 0;
