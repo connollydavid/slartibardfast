@@ -3840,6 +3840,14 @@ namespace Aaru.Decoders {
             }
         }
         
+        /// <summary>   (POSITION MISMATCH: Q points to LBA {0})</summary>
+        internal static string Subchannel_PrettifyQ_POSITION_MISMATCH_Q_points_to_LBA_0 {
+            get {
+                return ResourceManager.GetString("Subchannel_PrettifyQ_POSITION_MISMATCH_Q_points_to_LBA_0",
+                                                  resourceCulture);
+            }
+        }
+        
         internal static string Track_starts_at_LBA_0_or_MSF_2_3 {
             get {
                 return ResourceManager.GetString("Track_starts_at_LBA_0_or_MSF_2_3", resourceCulture);

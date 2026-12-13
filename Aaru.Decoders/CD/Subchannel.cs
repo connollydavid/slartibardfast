@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -833,7 +833,7 @@ public static class Subchannel
                    ? Localization.Subchannel_PrettifyQ_Lead_out
                    : Localization.Subchannel_PrettifyQ_Program;
 
-        return adr switch
+        string positionLine = adr switch
                {
                    1 => string.Format(Localization
                                          .Subchannel_PrettifyQ_0_D2_1_2_LBA_3_4_area_5_6_7_Q_mode_8_position_track_9_index_10_relative_position_11_12_13_LBA_14_absolute_position_15_16_17_LBA_18_Q_CRC_19_20_21_R_W_22,
@@ -951,6 +951,16 @@ public static class Subchannel
                                           ? Localization.Subchannel_PrettifyQ_empty
                                           : Localization.Subchannel_PrettifyQ_not_empty)
                };
+
+        // Some drives return the subchannel stream misaligned with the data sectors, so the Q
+        // absolute position does not describe the sector it was read from: mark it so log readers
+        // can tell at a glance
+        return adr == 1 && crcOk && qStart != lba ?
+                   positionLine +
+                   string.Format(Localization
+                                    .Subchannel_PrettifyQ_POSITION_MISMATCH_Q_points_to_LBA_0,
+                                 qStart) :
+                   positionLine;
     }
 
     public static string DecodeIsrc(byte[] q) =>
