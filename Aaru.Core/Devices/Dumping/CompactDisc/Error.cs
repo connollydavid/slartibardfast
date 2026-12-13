@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -674,8 +674,10 @@ namespace Aaru.Core.Devices.Dumping
                 _dumpLog.WriteLine("Correctly retried sector {0} subchannel in pass {1}.", badSector, pass);
             }
 
-            if(pass < _retryPasses &&
-               !_aborted           &&
+            // Subchannels get their own retry pass count, so they can be retried more times than
+            // the sectors without re-reading the sectors themselves
+            if(pass < _retrySubchannelPasses &&
+               !_aborted                      &&
                subchannelExtents.Count > 0)
             {
                 pass++;

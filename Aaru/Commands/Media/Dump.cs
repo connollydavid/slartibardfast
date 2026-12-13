@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -229,6 +229,16 @@ namespace Aaru.Commands.Media
 
             Add(new Option(new[]
                 {
+                    "--retry-subchannel-passes"
+                }, "How many retry passes to do for unreadable subchannels. Defaults to the value of " +
+                   "--retry-passes. Only applicable to CD/GD.")
+                {
+                    Argument = new Argument<ushort>(() => 0),
+                    Required = false
+                });
+
+            Add(new Option(new[]
+                {
                     "--fix-subchannel"
                 }, "Try to fix subchannel. Implies fixing subchannel position.")
                 {
@@ -314,10 +324,11 @@ namespace Aaru.Commands.Media
         public static int Invoke(bool debug, bool verbose, string cicmXml, string devicePath, bool resume,
                                  string encoding, bool firstPregap, bool fixOffset, bool force, bool metadata,
                                  bool trim, string outputPath, string options, bool persistent, ushort retryPasses,
-                                 uint skip, byte speed, bool stopOnError, string format, string subchannel,
-                                 bool @private, bool fixSubchannelPosition, bool retrySubchannel, bool fixSubchannel,
-                                 bool fixSubchannelCrc, bool generateSubchannels, bool skipCdiReadyHole, bool eject,
-                                 uint maxBlocks, bool useBufferedReads, bool storeEncrypted, bool titleKeys)
+                                 ushort retrySubchannelPasses, uint skip, byte speed, bool stopOnError,
+                                 string format, string subchannel, bool @private, bool fixSubchannelPosition,
+                                 bool retrySubchannel, bool fixSubchannel, bool fixSubchannelCrc,
+                                 bool generateSubchannels, bool skipCdiReadyHole, bool eject, uint maxBlocks,
+                                 bool useBufferedReads, bool storeEncrypted, bool titleKeys)
         {
             MainClass.PrintCopyright();
 
@@ -352,6 +363,7 @@ namespace Aaru.Commands.Media
             AaruConsole.DebugWriteLine("Dump-Media command", "--persistent={0}", persistent);
             AaruConsole.DebugWriteLine("Dump-Media command", "--resume={0}", resume);
             AaruConsole.DebugWriteLine("Dump-Media command", "--retry-passes={0}", retryPasses);
+            AaruConsole.DebugWriteLine("Dump-Media command", "--retry-subchannel-passes={0}", retrySubchannelPasses);
             AaruConsole.DebugWriteLine("Dump-Media command", "--skip={0}", skip);
             AaruConsole.DebugWriteLine("Dump-Media command", "--stop-on-error={0}", stopOnError);
             AaruConsole.DebugWriteLine("Dump-Media command", "--trim={0}", trim);
@@ -651,7 +663,8 @@ namespace Aaru.Commands.Media
 
                 var errorLog = new ErrorLog(outputPrefix + ".error.log");
 
-                var dumper = new Dump(resume, dev, devicePath, outputFormat, retryPasses, force, false, persistent,
+                var dumper = new Dump(resume, dev, devicePath, outputFormat, retryPasses, retrySubchannelPasses,
+                                      force, false, persistent,
                                       stopOnError, resumeClass, dumpLog, encodingClass, outputPrefix,
                                       outputPrefix + extension, parsedOptions, sidecar, skip, metadata, trim,
                                       firstPregap, fixOffset, debug, wantedSubchannel, speed, @private,

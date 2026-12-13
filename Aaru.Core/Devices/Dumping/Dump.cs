@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -87,6 +87,7 @@ namespace Aaru.Core.Devices.Dumping
         readonly CICMMetadataType           _preSidecar;
         readonly bool                       _private;
         readonly ushort                     _retryPasses;
+        readonly ushort                     _retrySubchannelPasses;
         readonly bool                       _retrySubchannel;
         readonly bool                       _stopOnError;
         readonly bool                       _storeEncrypted;
@@ -115,6 +116,8 @@ namespace Aaru.Core.Devices.Dumping
         /// <param name="outputPrefix">Prefix for output log files</param>
         /// <param name="outputPlugin">Plugin for output file</param>
         /// <param name="retryPasses">How many times to retry</param>
+        /// <param name="retrySubchannelPasses">How many times to retry unreadable subchannels, zero to use
+        /// the same count as <paramref name="retryPasses" /></param>
         /// <param name="force">Force to continue dump whenever possible</param>
         /// <param name="dumpRaw">Dump long sectors</param>
         /// <param name="persistent">Store whatever data the drive returned on error</param>
@@ -149,7 +152,8 @@ namespace Aaru.Core.Devices.Dumping
         /// <param name="storeEncrypted">Store encrypted data as is</param>
         /// <param name="titleKeys">Dump DVD CSS title keys</param>
         public Dump(bool doResume, Device dev, string devicePath, IWritableImage outputPlugin, ushort retryPasses,
-                    bool force, bool dumpRaw, bool persistent, bool stopOnError, Resume resume, DumpLog dumpLog,
+                    ushort retrySubchannelPasses, bool force, bool dumpRaw, bool persistent, bool stopOnError,
+                    Resume resume, DumpLog dumpLog,
                     Encoding encoding, string outputPrefix, string outputPath, Dictionary<string, string> formatOptions,
                     CICMMetadataType preSidecar, uint skip, bool metadata, bool trim, bool dumpFirstTrackPregap,
                     bool fixOffset, bool debug, DumpSubchannel subchannel, int speed, bool @private,
@@ -162,6 +166,7 @@ namespace Aaru.Core.Devices.Dumping
             _devicePath            = devicePath;
             _outputPlugin          = outputPlugin;
             _retryPasses           = retryPasses;
+            _retrySubchannelPasses = retrySubchannelPasses == 0 ? retryPasses : retrySubchannelPasses;
             _force                 = force;
             _dumpRaw               = dumpRaw;
             _persistent            = persistent;
