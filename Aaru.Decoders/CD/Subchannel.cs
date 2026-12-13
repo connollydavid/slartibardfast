@@ -449,7 +449,7 @@ namespace Aaru.Decoders.CD
 
             area = subBuf[1] == 0xAA ? "Lead-out" : "Program";
 
-            return adr switch
+            string positionLine = adr switch
             {
                 1 =>
                     $"{minute:D2}:{second:D2}:{frame:D2} - LBA {lba,6}: {area} area, {(corruptedPause ? "corrupted pause" : pause ? "pause" : "not pause")}, {controlInfo}, {copy}, Q mode {adr} position: track {subBuf[1]:X} index {subBuf[2]:X} relative position {subBuf[3]:X2}:{subBuf[4]:X2}:{subBuf[5]:X2} (LBA {qPos + 150}), absolute position {subBuf[7]:X2}:{subBuf[8]:X2}:{subBuf[9]:X2} (LBA {qStart}), Q CRC 0x{subBuf[10]:X2}{subBuf[11]:X2} ({(crcOk ? "OK" : "BAD")}), R-W {(rwEmpty ? "empty" : "not empty")}",
@@ -460,6 +460,13 @@ namespace Aaru.Decoders.CD
                 _ =>
                     $"{minute:D2}:{second:D2}:{frame:D2} - LBA {lba,6}: {area} area, {(corruptedPause ? "corrupted pause" : pause ? "pause" : "not pause")}, {controlInfo}, {copy}, Q: {subBuf[0]:X2} {subBuf[1]:X2} {subBuf[2]:X2} {subBuf[3]:X2} {subBuf[4]:X2} {subBuf[5]:X2} {subBuf[6]:X2} {subBuf[7]:X2} {subBuf[8]:X2} {subBuf[9]:X2} CRC 0x{subBuf[10]:X2}{subBuf[11]:X2} ({(crcOk ? "OK" : "BAD")}), R-W {(rwEmpty ? "empty" : "not empty")}"
             };
+
+            // Some drives return the subchannel stream misaligned with the data sectors, so the Q
+            // absolute position does not describe the sector it was read from: mark it so log readers
+            // can tell at a glance
+            return adr == 1 && crcOk && qStart != lba ?
+                       positionLine + $" (POSITION MISMATCH: Q points to LBA {qStart})" :
+                       positionLine;
         }
 
         public static string DecodeIsrc(byte[] q) =>
