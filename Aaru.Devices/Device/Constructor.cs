@@ -291,6 +291,10 @@ namespace Aaru.Devices
                                     break;
                             }
 
+                            // Peripheral device type MultiMediaDevice, as returned cached by Windows in
+                            // the StorageDeviceDescriptor DeviceType byte
+                            const byte STORAGE_DEVICE_TYPE_MULTI_MEDIA_DEVICE = 0x05;
+
                             switch(Type)
                             {
                                 case DeviceType.SCSI:
@@ -308,6 +312,21 @@ namespace Aaru.Devices
 
                                         if(ataid.HasValue)
                                             scsiSense = ScsiInquiry(out inqBuf, out _);
+                                    }
+                                    else if(descriptor.DeviceType == STORAGE_DEVICE_TYPE_MULTI_MEDIA_DEVICE ||
+                                            descriptor.RemovableMedia)
+                                    {
+                                        // SATA ATAPI devices report BusType ATA/SATA on Windows, but the
+                                        // SCSI\CDROM stack does not support ATA pass-through, so the
+                                        // IDENTIFY PACKET DEVICE probe above fails. Windows' cached INQUIRY
+                                        // data says the device is optical, so fall back to SCSI INQUIRY and
+                                        // treat it as ATAPI instead of a plain ATA hard disk.
+                                        scsiSense = ScsiInquiry(out inqBuf, out _);
+
+                                        if(!scsiSense)
+                                            Type = DeviceType.ATAPI;
+                                        else
+                                            Manufacturer = "ATA";
                                     }
                                     else
                                     {
