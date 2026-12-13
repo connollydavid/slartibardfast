@@ -1,4 +1,4 @@
-// /***************************************************************************
+﻿// /***************************************************************************
 // Aaru Data Preservation Suite
 // ----------------------------------------------------------------------------
 //
@@ -130,7 +130,9 @@ namespace Aaru.Decoders.CD
             return $"Sector ECC, {tag.Length} bytes, starts with {BitConverter.ToString(tag, 0, shown).Replace('-', ' ')}";
         }
 
-        /// <summary>Decodes the 96-byte subchannel tag of a sector (P, Q and R-W channels)</summary>
+        /// <summary>Decodes the 96-byte subchannel tag of a sector (P, Q and R-W channels). Tags store
+        /// the subchannel as returned by the drive, bit-interleaved across the 96 frames; P, Q and R-W
+        /// are de-interleaved to their sequential form before decoding.</summary>
         /// <param name="tag">Tag contents</param>
         /// <param name="lba">Sector the tag belongs to, used for position mismatch marking</param>
         /// <returns>Human-readable description</returns>
@@ -139,15 +141,17 @@ namespace Aaru.Decoders.CD
             if(tag == null || tag.Length != 96)
                 return "Sector subchannel tag is missing or has an unexpected length";
 
+            byte[] sequential = Decoders.CD.Subchannel.Deinterleave(tag);
+
             var q      = new byte[12];
-            Array.Copy(tag, 12, q, 0, 12);
+            Array.Copy(sequential, 12, q, 0, 12);
             string qLine = Decoders.CD.Subchannel.PrettifyQ(q, false, lba, false, false, true);
 
             bool rwEmpty = true;
 
             for(int i = 24; i < 96; i++)
             {
-                if(tag[i] == 0)
+                if(sequential[i] == 0)
                     continue;
 
                 rwEmpty = false;

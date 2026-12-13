@@ -69,8 +69,9 @@ namespace Aaru.Tests.Devices.CD
             headerLine.Should().Contain("LBA 0");
             headerLine.Should().Contain("mode 1");
 
-            // Subchannel block of the same sector: all-zero P, mode 1 Q, empty R-W
-            var block = new byte[96];
+            // Subchannel tag of the same sector: all-zero P, mode 1 Q, empty R-W, stored
+            // bit-interleaved as returned by the drive
+            var sequential = new byte[96];
             var q = new byte[12]
             {
                 0x41,
@@ -87,12 +88,23 @@ namespace Aaru.Tests.Devices.CD
             q[10] = crc[0];
             q[11] = crc[1];
 
-            Array.Copy(q, 0, block, 12, 12);
+            Array.Copy(q, 0, sequential, 12, 12);
+
+            var block = new byte[96];
+
+            for(int frame = 0; frame < 96; frame++)
+                for(int channel = 0; channel < 8; channel++)
+                {
+                    int bit = (sequential[channel * 12 + frame / 8] >> (7 - frame % 8)) & 1;
+                    block[frame] |= (byte)(bit << (7 - channel));
+                }
 
             string subchannelLine = Decoders.CD.SectorTags.Subchannel(block, 0);
 
             subchannelLine.Should().Contain("Q mode 1 position: track 1 index 1");
             subchannelLine.Should().Contain("copy prohibited");
+            subchannelLine.Should().Contain("Q CRC 0x");
+            subchannelLine.Should().Contain("(OK)");
             subchannelLine.Should().Contain("R-W empty");
             subchannelLine.Should().NotContain("POSITION MISMATCH");
 
