@@ -357,11 +357,89 @@ namespace Aaru.Commands.Image
                 }
 
                 if(inputFormat.Info.ReadableSectorTags.Count == 0)
+                {
                     AaruConsole.WriteLine("There are no sector tags in chosen disc image.");
-                else
+
+                    return (int)ErrorNumber.NoError;
+                }
+
+                // How many sectors to decode, from the start of the image
+                ulong decodedSectors = length.ToLowerInvariant() == "all" ?
+                                           inputFormat.Info.Sectors : ulong.Parse(length);
+
+                decodedSectors = System.Math.Min(decodedSectors, inputFormat.Info.Sectors);
+
                     foreach(SectorTagType tag in inputFormat.Info.ReadableSectorTags)
                         switch(tag)
                         {
+                            case SectorTagType.CdSectorSync:
+                            case SectorTagType.CdSectorHeader:
+                            case SectorTagType.CdSectorSubHeader:
+                            case SectorTagType.CdSectorEdc:
+                            case SectorTagType.CdSectorEcc:
+                            case SectorTagType.CdSectorEccP:
+                            case SectorTagType.CdSectorEccQ:
+                            case SectorTagType.CdSectorSubchannel:
+                            {
+                                AaruConsole.WriteLine("{0}:", tag);
+
+                                for(ulong s = 0; s < decodedSectors; s++)
+                                {
+                                    byte[] tagData;
+
+                                    try
+                                    {
+                                        tagData = inputFormat.ReadSectorTag(s, tag);
+                                    }
+                                    catch(System.Exception)
+                                    {
+                                        continue;
+                                    }
+
+                                    string decoded = tag switch
+                                    {
+                                        SectorTagType.CdSectorSync => Decoders.CD.SectorTags.Sync(tagData),
+                                        SectorTagType.CdSectorHeader =>
+                                            Decoders.CD.SectorTags.Header(tagData),
+                                        SectorTagType.CdSectorSubHeader =>
+                                            Decoders.CD.SectorTags.SubHeader(tagData),
+                                        SectorTagType.CdSectorEdc => Decoders.CD.SectorTags.Edc(tagData),
+                                        SectorTagType.CdSectorEcc =>
+                                            Decoders.CD.SectorTags.Ecc(tagData),
+                                        SectorTagType.CdSectorEccP =>
+                                            Decoders.CD.SectorTags.Ecc(tagData),
+                                        SectorTagType.CdSectorEccQ =>
+                                            Decoders.CD.SectorTags.Ecc(tagData),
+                                        SectorTagType.CdSectorSubchannel =>
+                                            Decoders.CD.SectorTags.Subchannel(tagData, (long)s),
+                                        _ => null
+                                    };
+
+                                    if(decoded != null)
+                                        AaruConsole.WriteLine("\tSector {0}: {1}", s, decoded);
+                                }
+
+                                break;
+                            }
+                            case SectorTagType.CdTrackFlags:
+                            {
+                                AaruConsole.WriteLine("{0}:", tag);
+
+                                byte[] tagData;
+
+                                try
+                                {
+                                    tagData = inputFormat.ReadSectorTag(0, tag);
+                                }
+                                catch(System.Exception)
+                                {
+                                    break;
+                                }
+
+                                AaruConsole.WriteLine("\t{0}", Decoders.CD.SectorTags.TrackFlags(tagData));
+
+                                break;
+                            }
                             default:
                                 AaruConsole.WriteLine("Decoder for disk tag type \"{0}\" not yet implemented, sorry.",
                                                       tag);

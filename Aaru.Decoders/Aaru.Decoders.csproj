@@ -43,6 +43,7 @@
     <Compile Include="Bluray\DI.cs" />
     <Compile Include="Bluray\Spare.cs" />
     <Compile Include="CD\SectorBuilder.cs" />
+    <Compile Include="CD\SectorTags.cs" />
     <Compile Include="CD\Subchannel.cs" />
     <Compile Include="CD\TrackAddress.cs" />
     <Compile Include="SCSI\Inquiry.cs" />
