@@ -30,6 +30,7 @@
 // Copyright © 2011-2025 Natalia Portillo
 // ****************************************************************************/
 
+using System.IO;
 using Aaru.Console;
 
 namespace Aaru
@@ -81,7 +82,21 @@ namespace Aaru
 
         internal static void ErrorMessage(string text) => AaruConsole.ErrorWriteLine(text);
 
-        static void ClearCurrentConsoleLine() =>
-            System.Console.Write('\r' + new string(' ', System.Console.WindowWidth - 1) + '\r');
+        static void ClearCurrentConsoleLine()
+        {
+            // No attached console window (e.g. redirected output, mintty without a Windows
+            // console): there is nothing to clear and touching the window handle throws.
+            if(System.Console.IsOutputRedirected)
+                return;
+
+            try
+            {
+                System.Console.Write('\r' + new string(' ', System.Console.WindowWidth - 1) + '\r');
+            }
+            catch(IOException)
+            {
+                // Console window information is unavailable, nothing to clear
+            }
+        }
     }
 }

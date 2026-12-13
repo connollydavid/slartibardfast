@@ -204,6 +204,10 @@ namespace Aaru
             if(rootCommand.Parse(args).RootCommandResult.ValueForOption("--pause")?.Equals(true) != true)
                 return ret;
 
+            // No attached console (e.g. redirected input), there is no key to wait for
+            if(System.Console.IsInputRedirected)
+                return ret;
+
             AaruConsole.WriteLine("Press any key to exit.");
             System.Console.ReadKey();
 
