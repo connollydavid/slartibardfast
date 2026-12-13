@@ -56,9 +56,6 @@ public class SectorBuilder
         }
     }
 
-    static (byte minute, byte second, byte frame) LbaToMsf(long pos) =>
-        ((byte)((pos + 150) / 75 / 60), (byte)((pos + 150) / 75 % 60), (byte)((pos + 150) % 75));
-
     public void ReconstructPrefix(byte[] sector, // must point to a full 2352-byte sector
                                   TrackType  type,   long lba)
     {
@@ -78,7 +75,7 @@ public class SectorBuilder
         sector[0x00A] = 0xFF;
         sector[0x00B] = 0x00;
 
-        (byte minute, byte second, byte frame) msf = LbaToMsf(lba);
+            (byte minute, byte second, byte frame) msf = TrackAddress.LbaToMsf(lba);
 
         sector[0x00C] = (byte)((msf.minute / 10 << 4) + msf.minute % 10);
         sector[0x00D] = (byte)((msf.second / 10 << 4) + msf.second % 10);

@@ -82,11 +82,11 @@ public sealed class CompactDiscInfoViewModel : ViewModelBase
         if(decodedCompactDiscInformation.HasValue)
             CdInformationText = DiscInformation.Prettify000b(decodedCompactDiscInformation);
 
-        if(decodedToc.HasValue) CdTocText = TOC.Prettify(decodedToc);
+        if(decodedToc.HasValue) CdTocText = TOC.Prettify(decodedToc, TrackAddressForm.Lba);
 
         if(fullToc.HasValue) CdFullTocText = FullTOC.Prettify(fullToc);
 
-        if(decodedSession.HasValue) CdSessionText = Session.Prettify(decodedSession);
+        if(decodedSession.HasValue) CdSessionText = Session.Prettify(decodedSession, TrackAddressForm.Msf);
 
         if(decodedCdTextLeadIn.HasValue) CdTextText = CDTextOnLeadIn.Prettify(decodedCdTextLeadIn);
 

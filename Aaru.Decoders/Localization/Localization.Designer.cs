@@ -3847,10 +3847,24 @@ namespace Aaru.Decoders {
                                                   resourceCulture);
             }
         }
-        
+
         internal static string Track_starts_at_LBA_0_or_MSF_2_3 {
             get {
                 return ResourceManager.GetString("Track_starts_at_LBA_0_or_MSF_2_3", resourceCulture);
+            }
+        }
+
+        internal static string Track_starts_at_MSF_2_3_or_LBA_0 {
+            get {
+                return ResourceManager.GetString("Track_starts_at_MSF_2_3_or_LBA_0", resourceCulture);
+            }
+        }
+
+        internal static string Track_start_address_is_0_if_LBA_it_is_MSF_2_3_if_MSF_it_is_LBA_4 {
+            get {
+                return ResourceManager
+                      .GetString("Track_start_address_is_0_if_LBA_it_is_MSF_2_3_if_MSF_it_is_LBA_4",
+                                 resourceCulture);
             }
         }
         

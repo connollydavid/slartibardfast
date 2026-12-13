@@ -128,13 +128,13 @@ public sealed partial class DecodeMediaTagsViewModel : ViewModelBase
                         data   = tmp;
                     }
 
-                    DecodedText = TOC.Prettify(data);
+                    DecodedText = TOC.Prettify(data, TrackAddressForm.Unknown);
 
                     if(string.IsNullOrEmpty(DecodedText)) DecodedVisible = false;
 
                     break;
                 case MediaTagType.CD_SessionInfo:
-                    DecodedText = Session.Prettify(value.Data);
+                    DecodedText = Session.Prettify(value.Data, TrackAddressForm.Unknown);
                     if(string.IsNullOrEmpty(DecodedText)) DecodedVisible = false;
 
                     break;

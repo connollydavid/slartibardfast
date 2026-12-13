@@ -710,10 +710,11 @@ public static class FullTOC
                 // CloneCD only creates the C0 entry in the first session
                 bool c0Entry = createC0Entry && currentSession == 1;
 
-                (byte minute, byte second, byte frame) leadoutAmsf = LbaToMsf(track.StartSector - 150);
+                (byte minute, byte second, byte frame) leadoutAmsf = TrackAddress.LbaToMsf((long)track.StartSector - 150);
 
                 (byte minute, byte second, byte frame) leadoutPmsf =
-                    LbaToMsf(tracks.OrderBy(static t => t.Session).ThenBy(static t => t.Sequence).Last().StartSector);
+                    TrackAddress.LbaToMsf((long)tracks.OrderBy(static t => t.Session).ThenBy(static t => t.Sequence)
+                                             .Last().StartSector);
 
                 // Lead-out
                 trackDescriptors.Add(new TrackDataDescriptor
@@ -758,7 +759,8 @@ public static class FullTOC
                 sessionEndingTrack.TryGetValue(currentSession, out byte endingTrackNumber);
 
                 (byte minute, byte second, byte frame) leadinPmsf =
-                    LbaToMsf((tracks.FirstOrDefault(t => t.Sequence == endingTrackNumber)?.EndSector ?? 0) + 1);
+                    TrackAddress.LbaToMsf((long)((tracks.FirstOrDefault(t => t.Sequence == endingTrackNumber)?.EndSector ??
+                                                  0) + 1));
 
                 // Starting track
                 trackDescriptors.Add(new TrackDataDescriptor
@@ -801,7 +803,7 @@ public static class FullTOC
                 });
             }
 
-            (byte minute, byte second, byte frame) pmsf = LbaToMsf((ulong)track.Indexes[1]);
+            (byte minute, byte second, byte frame) pmsf = TrackAddress.LbaToMsf((long)track.Indexes[1]);
 
             // Track
             trackDescriptors.Add(new TrackDataDescriptor
@@ -821,9 +823,6 @@ public static class FullTOC
 
         return toc;
     }
-
-    static (byte minute, byte second, byte frame) LbaToMsf(ulong sector) =>
-        ((byte)((sector + 150) / 75 / 60), (byte)((sector + 150) / 75 % 60), (byte)((sector + 150) % 75));
 
 #region Nested type: CDFullTOC
 

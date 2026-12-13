@@ -674,7 +674,7 @@ sealed class MediaInfoCommand : Command<MediaInfoCommand.Settings>
                 if(scsiInfo.DecodedToc.HasValue)
                 {
                     AaruLogging.WriteLine(UI.Title_TOC);
-                    AaruLogging.WriteLine(TOC.Prettify(scsiInfo.DecodedToc));
+                    AaruLogging.WriteLine(TOC.Prettify(scsiInfo.DecodedToc, TrackAddressForm.Lba));
                 }
             }
 
@@ -711,7 +711,7 @@ sealed class MediaInfoCommand : Command<MediaInfoCommand.Settings>
                 if(scsiInfo.DecodedSession.HasValue)
                 {
                     AaruLogging.WriteLine(Localization.Core.Session_information);
-                    AaruLogging.WriteLine(Session.Prettify(scsiInfo.DecodedSession));
+                    AaruLogging.WriteLine(Session.Prettify(scsiInfo.DecodedSession, TrackAddressForm.Msf));
                 }
             }
 

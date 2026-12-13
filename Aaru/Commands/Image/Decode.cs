@@ -289,7 +289,7 @@ sealed class DecodeCommand : Command<DecodeCommand.Settings>
                                 AaruLogging
                                    .WriteLine("================================================================================");
 
-                                AaruLogging.WriteLine(Session.Prettify(sessionInfo));
+                                AaruLogging.WriteLine(Session.Prettify(sessionInfo, TrackAddressForm.Unknown));
 
                                 AaruLogging
                                    .WriteLine("================================================================================");
@@ -331,7 +331,7 @@ sealed class DecodeCommand : Command<DecodeCommand.Settings>
                                 AaruLogging
                                    .WriteLine("================================================================================");
 
-                                AaruLogging.WriteLine(TOC.Prettify(toc));
+                                AaruLogging.WriteLine(TOC.Prettify(toc, TrackAddressForm.Unknown));
 
                                 AaruLogging
                                    .WriteLine("================================================================================");

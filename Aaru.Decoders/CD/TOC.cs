@@ -97,7 +97,7 @@ public static class TOC
         return decoded;
     }
 
-    public static string Prettify(CDTOC? CDTOCResponse)
+    public static string Prettify(CDTOC? CDTOCResponse, TrackAddressForm addressForm)
     {
         if(CDTOCResponse == null) return null;
 
@@ -115,12 +115,7 @@ public static class TOC
             else
                 sb.AppendFormat(Localization.Track_number_0, descriptor.TrackNumber).AppendLine();
 
-            sb.AppendFormat(Localization.Track_starts_at_LBA_0_or_MSF_2_3,
-                            descriptor.TrackStartAddress,
-                            (descriptor.TrackStartAddress & 0x0000FF00) >> 8,
-                            (descriptor.TrackStartAddress & 0x00FF0000) >> 16,
-                            (descriptor.TrackStartAddress & 0xFF000000) >> 24)
-              .AppendLine();
+            sb.AppendLine(TrackAddress.DescribeTrackStart(descriptor.TrackStartAddress, addressForm));
 
             switch((TocAdr)descriptor.ADR)
             {
@@ -202,11 +197,11 @@ public static class TOC
         return sb.ToString();
     }
 
-    public static string Prettify(byte[] CDTOCResponse)
+    public static string Prettify(byte[] CDTOCResponse, TrackAddressForm addressForm)
     {
         CDTOC? decoded = Decode(CDTOCResponse);
 
-        return Prettify(decoded);
+        return Prettify(decoded, addressForm);
     }
 
 #region Nested type: CDTOC

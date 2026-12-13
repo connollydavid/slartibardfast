@@ -1930,8 +1930,14 @@
     <data name="Subchannel_PrettifyQ_POSITION_MISMATCH_Q_points_to_LBA_0" xml:space="preserve">
         <value> (POSITION MISMATCH: Q points to LBA [red]{0}[/])</value>
     </data>
+    <data name="Track_starts_at_MSF_2_3_or_LBA_0" xml:space="preserve">
+        <value>[slateblue1]Track starts at MSF [lime]{0:D2}:{1:D2}:{2:D2}[/], or LBA [lime]{3}[/][/]</value>
+    </data>
+    <data name="Track_start_address_is_0_if_LBA_it_is_MSF_2_3_if_MSF_it_is_LBA_4" xml:space="preserve">
+        <value>[slateblue1]Track start address is [lime]{0}[/]; if LBA, it is MSF [lime]{1:D2}:{2:D2}:{3:D2}[/]; if MSF, it is LBA [lime]{4}[/][/]</value>
+    </data>
     <data name="Track_starts_at_LBA_0_or_MSF_2_3" xml:space="preserve">
-        <value>[slateblue1]Track starts at LBA [lime]{0}[/], or MSF [lime]{1:X2}:{2:X2}:{3:X2}[/][/]</value>
+        <value>[slateblue1]Track starts at LBA [lime]{0}[/], or MSF [lime]{1:D2}:{2:D2}:{3:D2}[/][/]</value>
     </data>
     <data name="Q_subchannel_mode_not_given" xml:space="preserve">
         <value>[slateblue1]Q subchannel mode not given[/]</value>

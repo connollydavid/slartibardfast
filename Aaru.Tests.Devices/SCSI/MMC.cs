@@ -2126,12 +2126,12 @@ static class Mmc
                     switch(format)
                     {
                         case 0:
-                            AaruLogging.Write(TOC.Prettify(buffer));
+                            AaruLogging.Write(TOC.Prettify(buffer, msf ? TrackAddressForm.Msf : TrackAddressForm.Lba));
                             PrintHex.PrintHexArray(buffer, 64);
 
                             break;
                         case 1:
-                            AaruLogging.Write(Session.Prettify(buffer));
+                            AaruLogging.Write(Session.Prettify(buffer, msf ? TrackAddressForm.Msf : TrackAddressForm.Lba));
                             PrintHex.PrintHexArray(buffer, 64);
 
                             break;

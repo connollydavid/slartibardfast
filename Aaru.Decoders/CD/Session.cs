@@ -95,7 +95,7 @@ public static class Session
         return decoded;
     }
 
-    public static string Prettify(CDSessionInfo? CDSessionInfoResponse)
+    public static string Prettify(CDSessionInfo? CDSessionInfoResponse, TrackAddressForm addressForm)
     {
         if(CDSessionInfoResponse == null) return null;
 
@@ -111,12 +111,7 @@ public static class Session
             sb.AppendFormat(Localization.First_track_number_in_last_complete_session_0, descriptor.TrackNumber)
               .AppendLine();
 
-            sb.AppendFormat(Localization.Track_starts_at_LBA_0_or_MSF_2_3,
-                            descriptor.TrackStartAddress,
-                            (descriptor.TrackStartAddress & 0x0000FF00) >> 8,
-                            (descriptor.TrackStartAddress & 0x00FF0000) >> 16,
-                            (descriptor.TrackStartAddress & 0xFF000000) >> 24)
-              .AppendLine();
+            sb.AppendLine(TrackAddress.DescribeTrackStart(descriptor.TrackStartAddress, addressForm));
 
             switch((TocAdr)descriptor.ADR)
             {
@@ -190,11 +185,11 @@ public static class Session
         return sb.ToString();
     }
 
-    public static string Prettify(byte[] CDSessionInfoResponse)
+    public static string Prettify(byte[] CDSessionInfoResponse, TrackAddressForm addressForm)
     {
         CDSessionInfo? decoded = Decode(CDSessionInfoResponse);
 
-        return Prettify(decoded);
+        return Prettify(decoded, addressForm);
     }
 
 #region Nested type: CDSessionInfo
