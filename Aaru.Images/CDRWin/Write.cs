@@ -105,6 +105,14 @@ public sealed partial class CdrWin
         };
 
         // TODO: Separate tracks
+        string dataPath = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path)) + ".bin";
+
+        if(WritableImagePaths.SameFile(path, dataPath))
+        {
+            ErrorMessage = WritableImagePaths.CollisionErrorMessage(path, dataPath);
+
+            return false;
+        }
         try
         {
             _writingBaseName = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path));
@@ -505,27 +513,37 @@ public sealed partial class CdrWin
 
         _writingStreams = new Dictionary<uint, FileStream>();
 
-        if(_separateTracksWriting)
+        try
         {
-            foreach(Track track in _writingTracks.Where(static t => t.Sequence != 0))
+            if(_separateTracksWriting)
             {
-                _writingStreams.Add(track.Sequence,
-                                    new FileStream(track.File,
-                                                   FileMode.OpenOrCreate,
-                                                   FileAccess.ReadWrite,
-                                                   FileShare.None));
+                foreach(Track track in _writingTracks.Where(static t => t.Sequence != 0))
+                {
+                    _writingStreams.Add(track.Sequence,
+                                        new FileStream(track.File,
+                                                       FileMode.OpenOrCreate,
+                                                       FileAccess.ReadWrite,
+                                                       FileShare.None));
+                }
+
+                if(hiddenTrack != null) _writingStreams.Add(0, _writingStreams[1]);
             }
+            else
+            {
+                var jointStream = new FileStream(_writingBaseName + ".bin",
+                                                 FileMode.OpenOrCreate,
+                                                 FileAccess.ReadWrite,
+                                                 FileShare.None);
 
-            if(hiddenTrack != null) _writingStreams.Add(0, _writingStreams[1]);
+                foreach(Track track in _writingTracks) _writingStreams.Add(track.Sequence, jointStream);
+            }
         }
-        else
+        catch(IOException ex)
         {
-            var jointStream = new FileStream(_writingBaseName + ".bin",
-                                             FileMode.OpenOrCreate,
-                                             FileAccess.ReadWrite,
-                                             FileShare.None);
+            ErrorMessage = string.Format(Localization.Could_not_create_new_image_file_exception_0, ex.Message);
+            AaruLogging.Exception(ex, Localization.Could_not_create_new_image_file_exception_0, ex.Message);
 
-            foreach(Track track in _writingTracks) _writingStreams.Add(track.Sequence, jointStream);
+            return false;
         }
 
         return true;

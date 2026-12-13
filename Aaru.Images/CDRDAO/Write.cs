@@ -104,6 +104,15 @@ public sealed partial class Cdrdao
         };
 
         // TODO: Separate tracks
+        string dataPath = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path)) + ".bin";
+
+        if(WritableImagePaths.SameFile(path, dataPath))
+        {
+            ErrorMessage = WritableImagePaths.CollisionErrorMessage(path, dataPath);
+
+            return false;
+        }
+
         try
         {
             _writingBaseName = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path));

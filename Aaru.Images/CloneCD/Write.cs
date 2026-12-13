@@ -83,6 +83,27 @@ public sealed partial class CloneCd
             Sectors    = sectors
         };
 
+        string baseName = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path));
+
+        string imagePath = baseName + ".img";
+
+        if(WritableImagePaths.SameFile(path, imagePath))
+        {
+            ErrorMessage = WritableImagePaths.CollisionErrorMessage(path, imagePath);
+
+            return false;
+        }
+
+        // The subchannel file is written later, but the descriptor file would already be open then
+        string subchannelPath = baseName + ".sub";
+
+        if(WritableImagePaths.SameFile(path, subchannelPath))
+        {
+            ErrorMessage = WritableImagePaths.CollisionErrorMessage(path, subchannelPath);
+
+            return false;
+        }
+
         try
         {
             _writingBaseName = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path));

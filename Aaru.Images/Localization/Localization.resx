@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 
 <root>
     <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
@@ -294,6 +294,9 @@
     <data name="Got_a_shift_of_0_for_1_sectors_per_block" xml:space="preserve">
     <value>Got a shift of {0} for {1} sectors per block</value>
   </data>
+    <data name="Specified_output_path_0_would_collide_with_data_file_1_written_by_this_format_Use_the_descriptor_file_extension_e_g_cue_as_output_path" xml:space="preserve">
+        <value>Specified output path '{0}' would collide with data file '{1}' written by this format. Use the descriptor file extension (e.g. '.cue') as output path.</value>
+    </data>
     <data name="Could_not_create_new_image_file_exception_0" xml:space="preserve">
     <value>Could not create new image file, exception {0}</value>
   </data>
